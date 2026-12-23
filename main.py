@@ -8,10 +8,19 @@ Method, chosen by benchmarking on the kit examples:
 
 * Two C-level ``bytes.translate`` passes split the input into the
   letters (digits deleted) and the count strings (letters turned into
-  spaces, then ``split``).  No ``re`` import: it is far too expensive.
+  spaces, then ``split``).  This was chosen because both passes run
+  entirely in C over the raw bytes, so separating the two fields
+  costs no Python-level loop at all; the alternative of scanning
+  pair by pair in Python was several times slower on the large
+  examples.  No ``re`` import either: importing and compiling a
+  pattern costs far more than the decode itself at these sizes, and
+  ``findall`` would still hand back tuples that need unpacking.
 * Counts 1..99 come from a dict lookup, which beats ``int()`` parsing
   for the overwhelmingly common small counts; larger counts fall back
-  to ``int()``.
+  to ``int()``.  The lookup table is built once at import time from
+  the exact byte strings the split produces, so the hot loop hashes
+  a short bytes object instead of running the general integer parser
+  (sign handling, base detection, digit validation) on every pair.
 * Repeated blocks for counts below 16 are prebuilt per letter, so the
   hot loop mostly does one dict lookup, one list index and one
   ``bytearray.extend`` per pair instead of allocating a fresh

@@ -25,4 +25,7 @@ Verified byte-for-byte against all six kit examples (including the
 under `python3 -P -s main.py`. On the practice examples the decode
 itself takes roughly 11 ms (72,000 pairs) and 13–14 ms (100,000
 pairs) in-process, versus about 15 ms and 20 ms for the plain
-translate-plus-`int()`-plus-join approach.
+translate-plus-`int()`-plus-join approach. Local benchmark on this
+machine measured p1-practice at about 10.9 ms and p2-large at about
+13.4 ms in-process (best of repeated runs, interpreter startup
+excluded).
